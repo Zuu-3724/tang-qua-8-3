@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Woman's Day</title>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Quicksand', sans-serif; min-height: 100vh; overflow: hidden; }
+
+    /* SCREEN 1 */
+    #screen1 {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 100vh; background: #f9f0f3; transition: opacity 0.6s ease;
+    }
+    #screen1 h1 {
+      font-family: 'Dancing Script', cursive; font-size: 3rem; color: #e85d8a;
+      margin-bottom: 2rem; display: flex; align-items: center; gap: 0.5rem;
+      animation: fadeDown 0.8s ease both;
+    }
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); }
+    }
+    .rabbit-card {
+      background: white; border-radius: 20px; border: 2px solid #f4a7c3;
+      padding: 2rem; width: 340px; display: flex; flex-direction: column; align-items: center;
+      cursor: pointer; box-shadow: 0 4px 30px rgba(232,93,138,0.12);
+      animation: fadeUp 0.8s ease 0.2s both; transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .rabbit-card:hover { transform: translateY(-6px) scale(1.02); box-shadow: 0 12px 40px rgba(232,93,138,0.25); }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); }
+    }
+    .rabbit-svg { width: 200px; height: 200px; }
+    .tap-hint { margin-top: 1rem; color: #e85d8a; font-style: italic; font-size: 0.95rem; animation: pulse 2s ease infinite; }
+
+    /* SCREEN 2 */
+    #screen2 {
+      display: none; position: fixed; inset: 0;
+      background: radial-gradient(ellipse at center, #0d2347 0%, #071428 100%);
+      overflow: hidden; align-items: center; justify-content: center; flex-direction: column;
+    }
+    #screen2.active { display: flex; }
+    .stars { position: absolute; inset: 0; pointer-events: none; }
+    .star { position: absolute; background: white; border-radius: 50%; animation: twinkle var(--d) ease infinite; }
+    @keyframes twinkle {
+      0%,100% { opacity: 0.15; transform: scale(1); } 50% { opacity: 0.9; transform: scale(1.6); }
+    }
+    #screen2 h2 {
+      font-family: 'Dancing Script', cursive; font-size: 2.6rem; color: #ff6b9d;
+      text-shadow: 0 0 20px rgba(255,107,157,0.9), 0 0 50px rgba(255,107,157,0.4);
+      margin-bottom: 0.8rem; animation: glowPulse 2.5s ease infinite; position: relative; z-index: 10;
+    }
+    @keyframes glowPulse {
+      0%,100% { text-shadow: 0 0 18px rgba(255,107,157,0.9), 0 0 40px rgba(255,107,157,0.4); }
+      50% { text-shadow: 0 0 30px #ff6b9d, 0 0 70px rgba(255,107,157,0.6); }
+    }
+    .bouquet-wrap {
+      position: relative; z-index: 10; animation: floatBouquet 3.5s ease-in-out infinite;
+    }
+    @keyframes floatBouquet {
+      0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); }
+    }
+    .bouquet-svg {
+      width: 280px; height: 390px;
+      filter: drop-shadow(0 8px 30px rgba(255,160,190,0.4));
+    }
+    .ribbon-hint {
+      margin-top: 0.4rem; color: rgba(255,200,220,0.65); font-size: 0.82rem;
+      font-style: italic; z-index: 10; animation: pulse 2s ease infinite;
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+      z-index: 100; align-items: center; justify-content: center;
+    }
+    .modal-overlay.active { display: flex; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-card {
+      background: #fff; border-radius: 20px; padding: 2.2rem 2.5rem;
+      max-width: 420px; width: 90%; text-align: center;
+      animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.65); } to { opacity: 1; transform: scale(1); } }
+    .modal-card h3 { font-family: 'Dancing Script', cursive; font-size: 2rem; color: #e85d8a; margin-bottom: 1.2rem; }
+    .modal-card p { color: #444; font-size: 1rem; line-height: 1.75; margin-bottom: 1.2rem; }
+    .modal-card .signature { color: #e85d8a; font-style: italic; font-size: 0.95rem; margin-bottom: 1.5rem; }
+    .btn-next {
+      background: linear-gradient(135deg, #f472b6, #e85d8a); color: white;
+      border: none; padding: 0.75rem 2.2rem; border-radius: 50px;
+      font-size: 1rem; font-family: 'Quicksand', sans-serif; font-weight: 600;
+      cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(232,93,138,0.4);
+    }
+    .btn-next:hover { transform: scale(1.06); box-shadow: 0 6px 28px rgba(232,93,138,0.6); }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+    .petal { position: fixed; pointer-events: none; z-index: 5; animation: petalFall linear infinite; }
+    @keyframes petalFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 0.8; }
+      100% { transform: translateY(110vh) rotate(400deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SCREEN 1 -->
+<div id="screen1">
+  <h1>Tặng nè 😊</h1>
+  <div class="rabbit-card" onclick="goToScreen2()">
+    <svg class="rabbit-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="140" rx="48" ry="42" fill="white" stroke="#333" stroke-width="2"/>
+      <ellipse cx="100" cy="90" rx="42" ry="38" fill="white" stroke="#333" stroke-width="2"/>
+      <ellipse cx="78" cy="52" rx="12" ry="28" fill="white" stroke="#333" stroke-width="2"/>
+      <ellipse cx="78" cy="52" rx="7" ry="22" fill="#f9b8cf"/>
+      <ellipse cx="122" cy="52" rx="12" ry="28" fill="white" stroke="#333" stroke-width="2"/>
+      <ellipse cx="122" cy="52" rx="7" ry="22" fill="#f9b8cf"/>
+      <circle cx="88" cy="88" r="5" fill="#333"/>
+      <circle cx="112" cy="88" r="5" fill="#333"/>
+      <circle cx="90" cy="86" r="2" fill="white"/>
+      <circle cx="114" cy="86" r="2" fill="white"/>
+      <ellipse cx="80" cy="98" rx="10" ry="7" fill="#f9b8cf" opacity="0.7"/>
+      <ellipse cx="120" cy="98" rx="10" ry="7" fill="#f9b8cf" opacity="0.7"/>
+      <ellipse cx="100" cy="96" rx="3" ry="2" fill="#f472b6"/>
+      <path d="M93 102 Q100 108 107 102" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M60 148 Q100 158 140 148" stroke="#e91e8c" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <ellipse cx="100" cy="155" rx="10" ry="8" fill="#d4189a"/>
+      <line x1="60" y1="140" x2="30" y2="125" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="22" cy="120" r="6" fill="#c084fc" opacity="0.85"/>
+      <circle cx="30" cy="113" r="6" fill="#f472b6" opacity="0.85"/>
+      <circle cx="15" cy="113" r="5" fill="#c084fc" opacity="0.75"/>
+      <circle cx="22" cy="116" r="4" fill="#ffd700"/>
+      <line x1="22" y1="122" x2="25" y2="145" stroke="#4ade80" stroke-width="2"/>
+      <ellipse cx="18" cy="136" rx="7" ry="4" fill="#4ade80" transform="rotate(-30 18 136)"/>
+      <line x1="140" y1="140" x2="170" y2="125" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="178" cy="120" r="6" fill="#f472b6" opacity="0.85"/>
+      <circle cx="170" cy="113" r="6" fill="#c084fc" opacity="0.85"/>
+      <circle cx="185" cy="113" r="5" fill="#f9b8cf" opacity="0.75"/>
+      <circle cx="178" cy="116" r="4" fill="#ffd700"/>
+      <ellipse cx="83" cy="178" rx="18" ry="10" fill="white" stroke="#333" stroke-width="2"/>
+      <ellipse cx="117" cy="178" rx="18" ry="10" fill="white" stroke="#333" stroke-width="2"/>
+    </svg>
+    <p class="tap-hint">Chạm vào ảnh</p>
+  </div>
+</div>
+
+<!-- SCREEN 2 -->
+<div id="screen2">
+  <div class="stars" id="stars"></div>
+  <h2>Bó hoa tặng cậu</h2>
+
+  <div class="bouquet-wrap">
+    <svg class="bouquet-svg" viewBox="0 0 300 390" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Gradient cánh hoa hồng pastel -->
+        <radialGradient id="pg1" cx="42%" cy="28%" r="68%">
+          <stop offset="0%"   stop-color="#feeaf2"/>
+          <stop offset="40%"  stop-color="#f7b8d0"/>
+          <stop offset="100%" stop-color="#e890a8"/>
+        </radialGradient>
+        <radialGradient id="pg2" cx="42%" cy="25%" r="68%">
+          <stop offset="0%"   stop-color="#fde0ec"/>
+          <stop offset="45%"  stop-color="#f095b0"/>
+          <stop offset="100%" stop-color="#d87090"/>
+        </radialGradient>
+        <!-- Giấy gói hồng nhạt -->
+        <linearGradient id="wrapG" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%"   stop-color="#fef0f4"/>
+          <stop offset="55%"  stop-color="#f8d5e0"/>
+          <stop offset="100%" stop-color="#f0bece"/>
+        </linearGradient>
+        <!-- Thân cây -->
+        <linearGradient id="stG" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%"   stop-color="#2a6e2d"/>
+          <stop offset="50%"  stop-color="#50ae54"/>
+          <stop offset="100%" stop-color="#347437"/>
+        </linearGradient>
+        <!-- Lá -->
+        <linearGradient id="lfG" x1="0%" y1="0%" x2="80%" y2="100%">
+          <stop offset="0%"   stop-color="#58b85c"/>
+          <stop offset="100%" stop-color="#2a6e2d"/>
+        </linearGradient>
+        <filter id="glow">
+          <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#f095b0" flood-opacity="0.55"/>
+        </filter>
+      </defs>
+
+      <!-- =====================
+           GIẤY GÓI
+           ===================== -->
+      <!-- Shadow -->
+      <path d="M82,228 L218,228 L255,348 L45,348 Z"
+            fill="#d090a0" opacity="0.22" transform="translate(4,6)"/>
+      <!-- Thân chính -->
+      <path d="M82,228 L218,228 L255,348 L45,348 Z"
+            fill="url(#wrapG)" stroke="#c090a0" stroke-width="1.5"/>
+      <!-- Fold lines -->
+      <line x1="82"  y1="228" x2="60"  y2="348" stroke="#c090a0" stroke-width="1"   opacity="0.6"/>
+      <line x1="218" y1="228" x2="240" y2="348" stroke="#c090a0" stroke-width="1"   opacity="0.6"/>
+      <!-- Highlight trên -->
+      <path d="M82,228 Q150,220 218,228" fill="none" stroke="#fff5f8" stroke-width="2" opacity="0.55"/>
+      <!-- Shade 2 cạnh -->
+      <path d="M45,348 L82,228 L65,228 Z"  fill="#d090a0" opacity="0.18"/>
+      <path d="M255,348 L218,228 L235,228 Z" fill="#d090a0" opacity="0.18"/>
+      <!-- Nếp gấp dọc -->
+      <line x1="75"  y1="285" x2="58"  y2="348" stroke="#c090a0" stroke-width="0.8" opacity="0.5"/>
+      <line x1="94"  y1="280" x2="82"  y2="348" stroke="#c090a0" stroke-width="0.8" opacity="0.45"/>
+      <line x1="113" y1="276" x2="106" y2="348" stroke="#c090a0" stroke-width="0.8" opacity="0.4"/>
+      <line x1="132" y1="274" x2="129" y2="348" stroke="#c090a0" stroke-width="0.7" opacity="0.35"/>
+      <line x1="150" y1="273" x2="150" y2="348" stroke="#c090a0" stroke-width="0.7" opacity="0.3"/>
+      <line x1="168" y1="274" x2="171" y2="348" stroke="#c090a0" stroke-width="0.7" opacity="0.35"/>
+      <line x1="187" y1="276" x2="194" y2="348" stroke="#c090a0" stroke-width="0.8" opacity="0.4"/>
+      <line x1="206" y1="280" x2="218" y2="348" stroke="#c090a0" stroke-width="0.8" opacity="0.45"/>
+      <line x1="225" y1="285" x2="242" y2="348" stroke="#c090a0" stroke-width="0.8" opacity="0.5"/>
+
+      <!-- =====================
+           RIBBON + NƠ
+           ===================== -->
+      <!-- Dải ngang -->
+      <rect x="104" y="341" width="92" height="16" rx="3" fill="#f0a5b5" stroke="#c87888" stroke-width="1"/>
+      <rect x="104" y="341" width="92" height="6"  rx="3" fill="white" opacity="0.22"/>
+
+      <!-- Nút thắt (clickable) -->
+      <g id="ribbonKnot" onclick="openModal()" style="cursor:pointer">
+        <!-- cánh nơ trái -->
+        <path d="M150,354 C138,342 116,343 110,350 C107,355 117,363 150,358 Z"
+              fill="#e898b0" stroke="#be7085" stroke-width="1"/>
+        <path d="M150,354 C140,344 120,345 114,351 C112,355 122,359 150,356 Z"
+              fill="#f8c0d0" opacity="0.65"/>
+        <!-- cánh nơ phải -->
+        <path d="M150,354 C162,342 184,343 190,350 C193,355 183,363 150,358 Z"
+              fill="#e898b0" stroke="#be7085" stroke-width="1"/>
+        <path d="M150,354 C160,344 180,345 186,351 C188,355 178,359 150,356 Z"
+              fill="#f8c0d0" opacity="0.65"/>
+        <!-- nút tròn giữa -->
+        <ellipse cx="150" cy="355" rx="13" ry="11" fill="#e07590" stroke="#b86070" stroke-width="1.5"/>
+        <ellipse cx="150" cy="352" rx="7"  ry="4"  fill="#f0a0b5" opacity="0.45"/>
+        <!-- tim -->
+        <path d="M145,353 C145,350 148,348 150,351 C152,348 155,350 155,353 C155,357 150,360 150,360 C150,360 145,357 145,353 Z"
+              fill="white" opacity="0.92"/>
+        <!-- glow ring -->
+        <ellipse cx="150" cy="355" rx="20" ry="16" fill="none" stroke="rgba(255,215,228,0.3)" stroke-width="2"/>
+      </g>
+      <!-- đuôi nơ -->
+      <path d="M142,365 Q135,378 130,390 Q128,395 132,396 Q137,394 140,383 Q145,372 148,366 Z"
+            fill="#e898b0" stroke="#be7085" stroke-width="0.8"/>
+      <path d="M158,365 Q165,378 170,390 Q172,395 168,396 Q163,394 160,383 Q155,372 152,366 Z"
+            fill="#e898b0" stroke="#be7085" stroke-width="0.8"/>
+
+      <!-- =====================
+           THÂN CÂY (7 cành)
+           ===================== -->
+      <path d="M128,232 Q104,208 88,176 Q76,153 68,123"  stroke="url(#stG)" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      <path d="M136,231 Q122,204 118,176 Q114,152 116,126" stroke="url(#stG)" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      <path d="M144,230 Q138,202 136,175 Q134,150 138,124" stroke="url(#stG)" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      <path d="M150,230 Q150,196 150,164 Q150,132 150,100 Q150,78 150,58"  stroke="url(#stG)" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+      <path d="M156,230 Q160,202 162,175 Q164,150 162,124" stroke="url(#stG)" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      <path d="M164,231 Q178,204 184,176 Q188,152 186,126" stroke="url(#stG)" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      <path d="M172,232 Q196,208 212,176 Q224,153 232,123"  stroke="url(#stG)" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+
+      <!-- =====================
+           LÁ
+           ===================== -->
+      <!-- Lá trái lớn -->
+      <path d="M98,202 Q70,192 58,172 Q67,160 104,178 Z"
+            fill="url(#lfG)" stroke="#286a2c" stroke-width="1.2"/>
+      <line x1="98" y1="202" x2="70" y2="175" stroke="#286a2c" stroke-width="0.9" opacity="0.5"/>
+      <!-- Lá trái nhỏ -->
+      <path d="M124,165 Q100,156 92,140 Q103,134 130,152 Z"
+            fill="url(#lfG)" stroke="#286a2c" stroke-width="1"/>
+      <line x1="124" y1="165" x2="102" y2="143" stroke="#286a2c" stroke-width="0.8" opacity="0.5"/>
+      <!-- Lá phải lớn -->
+      <path d="M202,202 Q230,190 244,170 Q235,158 196,176 Z"
+            fill="url(#lfG)" stroke="#286a2c" stroke-width="1.2"/>
+      <line x1="202" y1="202" x2="230" y2="173" stroke="#286a2c" stroke-width="0.9" opacity="0.5"/>
+      <!-- Lá phải nhỏ -->
+      <path d="M176,165 Q200,154 208,139 Q197,133 172,150 Z"
+            fill="url(#lfG)" stroke="#286a2c" stroke-width="1"/>
+      <line x1="176" y1="165" x2="198" y2="143" stroke="#286a2c" stroke-width="0.8" opacity="0.5"/>
+      <!-- Lá giữa -->
+      <path d="M140,192 Q120,182 116,166 Q128,161 146,178 Z" fill="#48b04c" stroke="#286a2c" stroke-width="1"/>
+      <path d="M162,192 Q182,180 186,164 Q174,159 156,176 Z" fill="#48b04c" stroke="#286a2c" stroke-width="1"/>
+
+      <!-- =====================
+           HOA TULIP — 7 bông
+           ===================== -->
+
+      <!-- Tulip macro: đế xanh + cánh trái + cánh phải + cánh giữa + highlight -->
+
+      <!-- BÔNG 1: Xa trái, cao, nghiêng trái 20° -->
+      <g transform="translate(68,123) rotate(-20)">
+        <path d="M-6,14 Q0,6 6,14 L4,20 L-4,20 Z" fill="#48b04c"/>
+        <path d="M-1,1 Q-15,11 -13,28 Q-6,33 -1,20 Z"  fill="url(#pg2)"/>
+        <path d="M1,1 Q15,11 13,28 Q6,33 1,20 Z"   fill="url(#pg2)"/>
+        <path d="M0,-1 Q-6,11 -4,28 Q0,32 4,28 Q6,11 0,-1 Z" fill="url(#pg1)"/>
+        <path d="M-2,4 Q0,15 2,4" stroke="#feeaf2" stroke-width="1.1" fill="none" opacity="0.6"/>
+      </g>
+
+      <!-- BÔNG 2: Xa phải, cao, nghiêng phải 22° -->
+      <g transform="translate(232,123) rotate(22)">
+        <path d="M-6,14 Q0,6 6,14 L4,20 L-4,20 Z" fill="#48b04c"/>
+        <path d="M-1,1 Q-15,11 -13,28 Q-6,33 -1,20 Z" fill="url(#pg2)"/>
+        <path d="M1,1 Q15,11 13,28 Q6,33 1,20 Z"  fill="url(#pg2)"/>
+        <path d="M0,-1 Q-6,11 -4,28 Q0,32 4,28 Q6,11 0,-1 Z" fill="url(#pg1)"/>
+        <path d="M-2,4 Q0,15 2,4" stroke="#feeaf2" stroke-width="1.1" fill="none" opacity="0.6"/>
+      </g>
+
+      <!-- BÔNG 3: Giữa-trái, vừa, nghiêng nhẹ trái 8° -->
+      <g transform="translate(116,126) rotate(-9)">
+        <path d="M-7,16 Q0,7 7,16 L5,23 L-5,23 Z" fill="#48b04c"/>
+        <path d="M-1,2 Q-17,13 -15,32 Q-8,38 -1,24 Z" fill="url(#pg2)"/>
+        <path d="M1,2 Q17,13 15,32 Q8,38 1,24 Z"  fill="url(#pg2)"/>
+        <path d="M0,-1 Q-7,13 -5,32 Q0,36 5,32 Q7,13 0,-1 Z" fill="url(#pg1)"/>
+        <path d="M-2,5 Q0,17 2,5" stroke="#feeaf2" stroke-width="1.2" fill="none" opacity="0.55"/>
+      </g>
+
+      <!-- BÔNG 4: Giữa-phải, vừa, nghiêng phải 10° -->
+      <g transform="translate(185,126) rotate(11)">
+        <path d="M-7,16 Q0,7 7,16 L5,23 L-5,23 Z" fill="#48b04c"/>
+        <path d="M-1,2 Q-17,13 -15,32 Q-8,38 -1,24 Z" fill="url(#pg2)"/>
+        <path d="M1,2 Q17,13 15,32 Q8,38 1,24 Z"  fill="url(#pg2)"/>
+        <path d="M0,-1 Q-7,13 -5,32 Q0,36 5,32 Q7,13 0,-1 Z" fill="url(#pg1)"/>
+        <path d="M-2,5 Q0,17 2,5" stroke="#feeaf2" stroke-width="1.2" fill="none" opacity="0.55"/>
+      </g>
+
+      <!-- BÔNG 5: Trước-trái, lớn hơn, thấp hơn, nghiêng trái 5° -->
+      <g transform="translate(138,152) rotate(-5)">
+        <path d="M-8,19 Q0,9 8,19 L6,27 L-6,27 Z" fill="#48b04c"/>
+        <path d="M-2,3 Q-21,17 -18,38 Q-10,45 -2,30 Z" fill="url(#pg2)"/>
+        <path d="M2,3 Q21,17 18,38 Q10,45 2,30 Z"  fill="url(#pg2)"/>
+        <path d="M0,0 Q-9,16 -7,38 Q0,44 7,38 Q9,16 0,0 Z" fill="url(#pg1)"/>
+        <path d="M-3,7 Q0,21 3,7" stroke="#feeaf2" stroke-width="1.4" fill="none" opacity="0.6"/>
+        <ellipse cx="0" cy="4" rx="3" ry="4" fill="white" opacity="0.16"/>
+      </g>
+
+      <!-- BÔNG 6: Trước-phải, lớn, thấp, nghiêng phải 6° -->
+      <g transform="translate(163,150) rotate(7)">
+        <path d="M-8,19 Q0,9 8,19 L6,27 L-6,27 Z" fill="#48b04c"/>
+        <path d="M-2,3 Q-21,17 -18,38 Q-10,45 -2,30 Z" fill="url(#pg2)"/>
+        <path d="M2,3 Q21,17 18,38 Q10,45 2,30 Z"  fill="url(#pg2)"/>
+        <path d="M0,0 Q-9,16 -7,38 Q0,44 7,38 Q9,16 0,0 Z" fill="url(#pg1)"/>
+        <path d="M-3,7 Q0,21 3,7" stroke="#feeaf2" stroke-width="1.4" fill="none" opacity="0.6"/>
+        <ellipse cx="0" cy="4" rx="3" ry="4" fill="white" opacity="0.16"/>
+      </g>
+
+      <!-- BÔNG 7: TRUNG TÂM — to nhất, cao nhất, thẳng đứng — có glow -->
+      <g transform="translate(150,58)" filter="url(#glow)">
+        <path d="M-9,22 Q0,11 9,22 L7,30 L-7,30 Z" fill="#48b04c"/>
+        <!-- cánh ngoài trái -->
+        <path d="M-2,4 Q-25,20 -22,46 Q-12,55 -2,37 Z" fill="url(#pg2)"/>
+        <!-- cánh ngoài phải -->
+        <path d="M2,4 Q25,20 22,46 Q12,55 2,37 Z"  fill="url(#pg2)"/>
+        <!-- cánh giữa -->
+        <path d="M0,0 Q-10,19 -8,44 Q0,52 8,44 Q10,19 0,0 Z" fill="url(#pg1)"/>
+        <!-- highlight dọc -->
+        <path d="M-3,8 Q0,25 3,8" stroke="#fdf5f8" stroke-width="1.8" fill="none" opacity="0.55"/>
+        <!-- ánh đỉnh -->
+        <ellipse cx="0" cy="6" rx="4" ry="6" fill="white" opacity="0.2"/>
+      </g>
+
+    </svg>
+
+    <p class="ribbon-hint">✨ Nhấn vào nút thắt để xem tin nhắn</p>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-card">
+    <h3>Gửi cậu 🌷</h3>
+    <p>
+      Chúc cậu một ngày 8/3 thật nhẹ nhàng và bình yên,
+      dù đôi khi cảm thấy cô đơn một chút nhưng mong rằng
+      cậu sẽ luôn nhớ rằng ngoài kia vẫn có rất nhiều điều
+      tốt đẹp đang chờ cậu phía trước 🌹
+    </p>
+    <p class="signature">Chàng trai bên cậu</p>
+    <button class="btn-next" onclick="closeModal()">Mãi Iu ✨</button>
+  </div>
+</div>
+
+<script>
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 90; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = Math.random() * 2.8 + 0.8;
+    s.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${(Math.random()*3+2).toFixed(1)}s;animation-delay:${(Math.random()*5).toFixed(1)}s;`;
+    starsEl.appendChild(s);
+  }
+
+  function spawnPetals() {
+    for (let i = 0; i < 18; i++) {
+      const p = document.createElement('div');
+      p.className = 'petal';
+      const sz = Math.random() * 12 + 7;
+      p.innerHTML = `<svg width="${sz}" height="${sz}" viewBox="0 0 20 20"><ellipse cx="10" cy="10" rx="5" ry="10" fill="#f7b8d0" opacity="0.8" transform="rotate(${Math.random()*360} 10 10)"/></svg>`;
+      p.style.cssText = `left:${Math.random()*100}%;top:-30px;animation-duration:${(Math.random()*6+5).toFixed(1)}s;animation-delay:${(Math.random()*7).toFixed(1)}s;`;
+      document.body.appendChild(p);
+    }
+  }
+
+  function goToScreen2() {
+    const s1 = document.getElementById('screen1');
+    const s2 = document.getElementById('screen2');
+    s1.style.opacity = '0'; s1.style.pointerEvents = 'none';
+    setTimeout(() => { s1.style.display = 'none'; s2.classList.add('active'); spawnPetals(); }, 550);
+  }
+
+  function openModal()  { document.getElementById('modal').classList.add('active'); }
+  function closeModal() { document.getElementById('modal').classList.remove('active'); }
+</script>
+</body>
+</html>
